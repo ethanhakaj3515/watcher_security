@@ -7,7 +7,7 @@ import { callAiCompletion } from '@/modules/watcher-security/lib/ai-client'
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
 import { moduleSettings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import { z } from 'zod'
 import type { AttackType } from '@/modules/watcher-security/types'
 
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const rows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
     const settings = (rows[0]?.settings ?? {}) as Record<string, unknown>
@@ -75,7 +75,13 @@ Each step should be a single sentence of 20-150 characters. Be specific and tech
       return createErrorResponse(msg, isConfig ? 503 : 502)
     }
 
-    const result = JSON.parse(content)
+    let result: Record<string, unknown>
+    try {
+      result = JSON.parse(content)
+    } catch {
+      return createErrorResponse('AI returned malformed JSON', 502)
+    }
+
     const normalizeSteps = (steps: unknown): string[] => {
       if (!Array.isArray(steps)) return ['Review and update this step']
       return steps.slice(0, 8).map((s) => String(s).slice(0, 500)).filter(Boolean)

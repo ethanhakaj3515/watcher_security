@@ -6,7 +6,7 @@ import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema } from '@/lib/openapi/common'
 import { testAiConnection } from '@/modules/watcher-security/lib/ai-client'
 import { moduleSettings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 
 registry.registerPath({
   method: 'post',
@@ -30,7 +30,7 @@ export async function POST(_request: NextRequest) {
     const rows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
     const settings = (rows[0]?.settings ?? {}) as Record<string, unknown>

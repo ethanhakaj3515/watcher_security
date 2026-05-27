@@ -6,7 +6,7 @@ import { callAiCompletion } from '@/modules/watcher-security/lib/ai-client'
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
 import { moduleSettings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { eq, and } from 'drizzle-orm'
 import { z } from 'zod'
 
 const ATTACK_TYPES = [
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     const rows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
     const settings = (rows[0]?.settings ?? {}) as Record<string, unknown>
@@ -76,11 +76,16 @@ Respond with only valid JSON.`
       return createErrorResponse(msg, isConfig ? 503 : 502)
     }
 
-    const result = JSON.parse(content)
+    let result: Record<string, unknown>
+    try {
+      result = JSON.parse(content)
+    } catch {
+      return createErrorResponse('AI returned malformed JSON', 502)
+    }
 
-    if (!ATTACK_TYPES.includes(result.attack_type)) result.attack_type = 'phishing'
+    if (!ATTACK_TYPES.includes(result.attack_type as (typeof ATTACK_TYPES)[number])) result.attack_type = 'phishing'
     if (!Array.isArray(result.systems_hit)) result.systems_hit = []
-    result.systems_hit = result.systems_hit.slice(0, 10).map((s: unknown) => String(s).slice(0, 100))
+    result.systems_hit = (result.systems_hit as unknown[]).slice(0, 10).map((s: unknown) => String(s).slice(0, 100))
     result.data_sensitivity = Math.min(5, Math.max(1, Number(result.data_sensitivity) || 3))
     result.title = String(result.title || 'Untitled Incident').slice(0, 200)
     result.notes = String(result.notes || '').slice(0, 500)

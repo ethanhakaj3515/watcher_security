@@ -37,7 +37,7 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
     const settingsRows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
     const modSettings = (settingsRows[0]?.settings ?? {}) as Record<string, unknown>
@@ -103,7 +103,12 @@ Respond with only valid JSON.`
       return createErrorResponse(msg, isConfig ? 503 : 502)
     }
 
-    const debrief = JSON.parse(content)
+    let debrief: Record<string, unknown>
+    try {
+      debrief = JSON.parse(content)
+    } catch {
+      return createErrorResponse('AI returned malformed JSON', 502)
+    }
     const debriefText = JSON.stringify(debrief)
 
     const updated = await withRLS((db) =>
