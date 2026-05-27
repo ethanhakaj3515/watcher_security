@@ -1,0 +1,60 @@
+{
+  "id": "watcher-security",
+  "group": "Security",
+  "name": "Watcher Security",
+  "description": "AI-native Incident Response playbook module based on the NIST Cybersecurity Framework",
+  "version": "1.0.0",
+  "author": "ARI",
+  "icon": "Shield",
+  "enabled": false,
+  "fullscreen": false,
+  "menuPriority": 10,
+  "permissions": {
+    "database": true,
+    "api": true,
+    "dashboard": true,
+    "storage": true
+  },
+  "routes": [
+    {
+      "path": "/watcher-security",
+      "label": "Watcher Security",
+      "icon": "Shield",
+      "sidebarPosition": "main"
+    }
+  ],
+  "dependencies": {
+    "modules": [],
+    "coreFeatures": []
+  },
+  "database": {
+    "tables": ["watcher_incidents", "watcher_playbooks", "watcher_evidence", "watcher_nist_scores"]
+  },
+  "storage": {
+    "bucket": "watcher-security",
+    "maxFileSize": 26214400,
+    "allowedMimeTypes": [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+      "application/pdf",
+      "text/plain",
+      "text/csv",
+      "application/octet-stream"
+    ]
+  },
+  "npmDependencies": {},
+  "dashboard": {
+    "widgets": true,
+    "widgetComponents": ["./components/dashboard-widget.tsx"]
+  },
+  "topBarIcon": {
+    "icon": "Shield",
+    "route": "/watcher-security",
+    "tooltip": "Watcher Security"
+  },
+  "submenu": {
+    "component": "./components/sidebar-submenu.tsx"
+  }
+}
