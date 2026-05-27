@@ -363,7 +363,7 @@ export function useWatcherApiKeys() {
     queryKey: API_KEYS_KEY,
     queryFn: async (): Promise<WatcherApiKeysMasked> => {
       const res = await fetch('/api/modules/watcher-security/settings/api-keys')
-      if (!res.ok) return { openai_api_key_set: false, openai_api_key_masked: null }
+      if (!res.ok) return { openai_api_key_set: false, openai_api_key_masked: null, gemini_api_key_set: false, gemini_api_key_masked: null }
       return res.json()
     },
   })
@@ -373,7 +373,7 @@ export function useUpdateWatcherApiKeys() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (body: { openai_api_key?: string; clear_openai_key?: boolean }): Promise<void> => {
+    mutationFn: async (body: { openai_api_key?: string; clear_openai_key?: boolean; gemini_api_key?: string; clear_gemini_key?: boolean }): Promise<void> => {
       const res = await fetch('/api/modules/watcher-security/settings/api-keys', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

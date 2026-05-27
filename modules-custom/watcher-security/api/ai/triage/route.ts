@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/auth-helpers'
 import { validateRequestBody, createErrorResponse } from '@/lib/api-helpers'
 import { aiTriageRequestSchema } from '@/modules/watcher-security/lib/validation'
-import { getOpenAiKey } from '@/modules/watcher-security/lib/get-openai-key'
+import { callAiCompletion } from '@/modules/watcher-security/lib/ai-client'
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
+import { moduleSettings } from '@/lib/db/schema'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 
 const ATTACK_TYPES = [
@@ -25,7 +27,7 @@ registry.registerPath({
     200: { description: 'AI-extracted incident fields', content: { 'application/json': { schema: z.object({ result: z.any() }) } } },
     400: { description: 'Validation error', content: { 'application/json': { schema: ErrorResponseSchema } } },
     401: { description: 'Unauthorized', content: { 'application/json': { schema: ErrorResponseSchema } } },
-    503: { description: 'OpenAI API key not configured', content: { 'application/json': { schema: ErrorResponseSchema } } },
+    503: { description: 'AI API key not configured', content: { 'application/json': { schema: ErrorResponseSchema } } },
     500: InternalServerErrorResponse,
   },
 })
@@ -35,11 +37,17 @@ export async function POST(request: NextRequest) {
     const validation = await validateRequestBody(request, aiTriageRequestSchema)
     if (!validation.success) return validation.response
 
-    const { user } = await getAuthenticatedUser()
-    if (!user) return createErrorResponse('Unauthorized', 401)
+    const { user, withRLS } = await getAuthenticatedUser()
+    if (!user || !withRLS) return createErrorResponse('Unauthorized', 401)
 
-    const apiKey = await getOpenAiKey(user.id)
-    if (!apiKey) return createErrorResponse('OpenAI API key not configured. Add it in Settings → Integrations or set OPENAI_API_KEY in .env.local.', 503)
+    const rows = await withRLS((db) =>
+      db.select({ settings: moduleSettings.settings })
+        .from(moduleSettings)
+        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .limit(1)
+    )
+    const settings = (rows[0]?.settings ?? {}) as Record<string, unknown>
+    const model = (settings['aiModel'] as string) || 'gpt-4o-mini'
 
     const prompt = `You are a cybersecurity incident response analyst. Analyze the following raw security alert or log and extract structured incident information.
 
@@ -55,30 +63,18 @@ Return a JSON object with exactly these fields:
 
 Respond with only valid JSON.`
 
-    const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'user', content: prompt }],
-        max_tokens: 600,
+    let content: string
+    try {
+      content = await callAiCompletion(user.id, model, [{ role: 'user', content: prompt }], {
+        maxTokens: 600,
         temperature: 0.2,
-      }),
-    })
-
-    if (!aiResponse.ok) {
-      const errText = await aiResponse.text().catch(() => '')
-      console.error('OpenAI error:', errText)
-      return createErrorResponse('AI analysis failed. Check your OpenAI API key.', 502)
+        jsonMode: true,
+      })
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'AI analysis failed'
+      const isConfig = msg.includes('not configured')
+      return createErrorResponse(msg, isConfig ? 503 : 502)
     }
-
-    const aiData = await aiResponse.json()
-    const content = aiData.choices?.[0]?.message?.content
-    if (!content) return createErrorResponse('Empty response from AI', 502)
 
     const result = JSON.parse(content)
 

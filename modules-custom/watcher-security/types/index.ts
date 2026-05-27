@@ -74,7 +74,7 @@ export interface WatcherSettings {
   nistTier: 1 | 2 | 3 | 4
   primaryContactName: string
   primaryContactEmail: string
-  aiModel?: 'gpt-4o-mini' | 'gpt-4o'
+  aiModel?: 'gpt-4o-mini' | 'gpt-4o' | 'gemini-2.0-flash' | 'gemini-1.5-pro'
   defaultPlaybookAttackType?: AttackType
   autoLinkPlaybook?: boolean
   playbookAiPanelOpen?: boolean
@@ -93,6 +93,8 @@ export interface WatcherSettings {
 export interface WatcherApiKeysMasked {
   openai_api_key_set: boolean
   openai_api_key_masked: string | null
+  gemini_api_key_set: boolean
+  gemini_api_key_masked: string | null
 }
 
 export interface TestConnectionResult {

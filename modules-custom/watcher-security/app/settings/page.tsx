@@ -45,8 +45,10 @@ export default function WatcherSettingsPage() {
 
   const [newKey, setNewKey] = useState('')
   const [showKey, setShowKey] = useState(false)
+  const [newGeminiKey, setNewGeminiKey] = useState('')
+  const [showGeminiKey, setShowGeminiKey] = useState(false)
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null)
-  const [aiModel, setAiModel] = useState<'gpt-4o-mini' | 'gpt-4o'>('gpt-4o-mini')
+  const [aiModel, setAiModel] = useState<'gpt-4o-mini' | 'gpt-4o' | 'gemini-2.0-flash' | 'gemini-1.5-pro'>('gpt-4o-mini')
 
   // ── General state ──────────────────────────────────────────────────────────
   const { data: settings, isLoading: settingsLoading } = useWatcherSettings()
@@ -91,6 +93,8 @@ export default function WatcherSettingsPage() {
       setContactEmail(settings.primaryContactEmail ?? '')
       setNistTier(settings.nistTier ?? 1)
       setAiModel(settings.aiModel ?? 'gpt-4o-mini')
+      setNewKey('')
+      setNewGeminiKey('')
       setDefaultEvidenceType(settings.defaultEvidenceType ?? 'terminal_output')
       setRequireIncidentLink(settings.requireIncidentLink ?? false)
       setContentWarningThreshold(String(settings.contentWarningThreshold ?? 5000))
@@ -117,11 +121,13 @@ export default function WatcherSettingsPage() {
 
   const handleSaveApiKeys = async () => {
     try {
-      if (newKey.trim()) {
-        await updateApiKeys.mutateAsync({ openai_api_key: newKey.trim() })
-        setNewKey('')
-      }
+      const update: { openai_api_key?: string; gemini_api_key?: string } = {}
+      if (newKey.trim()) update.openai_api_key = newKey.trim()
+      if (newGeminiKey.trim()) update.gemini_api_key = newGeminiKey.trim()
+      if (Object.keys(update).length > 0) await updateApiKeys.mutateAsync(update)
       await updateSettings.mutateAsync({ aiModel })
+      setNewKey('')
+      setNewGeminiKey('')
       toast({ title: 'API settings saved' })
       setTestResult(null)
     } catch (e) {
@@ -134,7 +140,18 @@ export default function WatcherSettingsPage() {
       await updateApiKeys.mutateAsync({ clear_openai_key: true })
       setNewKey('')
       setTestResult(null)
-      toast({ title: 'API key cleared' })
+      toast({ title: 'OpenAI key cleared' })
+    } catch (e) {
+      toast({ title: 'Failed to clear key', description: (e as Error).message, variant: 'destructive' })
+    }
+  }
+
+  const handleClearGeminiKey = async () => {
+    try {
+      await updateApiKeys.mutateAsync({ clear_gemini_key: true })
+      setNewGeminiKey('')
+      setTestResult(null)
+      toast({ title: 'Gemini key cleared' })
     } catch (e) {
       toast({ title: 'Failed to clear key', description: (e as Error).message, variant: 'destructive' })
     }
@@ -264,9 +281,9 @@ export default function WatcherSettingsPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
 
-              {/* API Key input */}
+              {/* OpenAI API Key */}
               <div className="flex flex-col gap-2">
-                <Label htmlFor="api-key">API Key</Label>
+                <Label htmlFor="api-key">OpenAI API Key</Label>
                 {!keysLoading && apiKeysData?.openai_api_key_set && (
                   <p className="text-xs text-muted-foreground">
                     Current key: <code className="font-mono">{apiKeysData.openai_api_key_masked}</code>
@@ -292,11 +309,7 @@ export default function WatcherSettingsPage() {
                     </button>
                   </div>
                   {apiKeysData?.openai_api_key_set && (
-                    <Button
-                      variant="outline"
-                      onClick={handleClearKey}
-                      disabled={updateApiKeys.isPending}
-                    >
+                    <Button variant="outline" onClick={handleClearKey} disabled={updateApiKeys.isPending}>
                       Clear
                     </Button>
                   )}
@@ -309,28 +322,73 @@ export default function WatcherSettingsPage() {
                 </p>
               </div>
 
+              {/* Gemini API Key */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="gemini-key">Google Gemini API Key</Label>
+                {!keysLoading && apiKeysData?.gemini_api_key_set && (
+                  <p className="text-xs text-muted-foreground">
+                    Current key: <code className="font-mono">{apiKeysData.gemini_api_key_masked}</code>
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Input
+                      id="gemini-key"
+                      type={showGeminiKey ? 'text' : 'password'}
+                      value={newGeminiKey}
+                      onChange={(e) => setNewGeminiKey(e.target.value)}
+                      placeholder={apiKeysData?.gemini_api_key_set ? 'Enter new key to replace current' : 'AIza...'}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowGeminiKey((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      tabIndex={-1}
+                    >
+                      {showGeminiKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                  {apiKeysData?.gemini_api_key_set && (
+                    <Button variant="outline" onClick={handleClearGeminiKey} disabled={updateApiKeys.isPending}>
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Get your key from{' '}
+                  <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    Google AI Studio
+                  </a>.
+                </p>
+              </div>
+
               {/* AI Model selector */}
               <div className="flex flex-col gap-2">
                 <Label>AI Model</Label>
+                <p className="text-xs text-muted-foreground">Select which model all AI features use. Only configure keys for the provider you choose.</p>
                 {settingsLoading ? (
-                  <div className="h-16 rounded-md bg-muted animate-pulse" />
+                  <div className="grid grid-cols-2 gap-2 h-20 rounded-md bg-muted animate-pulse" />
                 ) : (
-                  <div className="flex gap-2">
-                    {(['gpt-4o-mini', 'gpt-4o'] as const).map((m) => (
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      { id: 'gpt-4o-mini', label: 'GPT-4o Mini', sub: 'OpenAI · fast · low cost', badge: 'OpenAI' },
+                      { id: 'gpt-4o', label: 'GPT-4o', sub: 'OpenAI · detailed · higher cost', badge: 'OpenAI' },
+                      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', sub: 'Google · fast · low cost', badge: 'Google' },
+                      { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', sub: 'Google · detailed · higher cost', badge: 'Google' },
+                    ] as const).map((m) => (
                       <button
-                        key={m}
+                        key={m.id}
                         type="button"
-                        onClick={() => setAiModel(m)}
-                        className={`flex flex-1 flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
-                          aiModel === m
+                        onClick={() => setAiModel(m.id)}
+                        className={`flex flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
+                          aiModel === m.id
                             ? 'border-foreground bg-foreground/5 font-medium'
                             : 'border-border hover:border-foreground/40'
                         }`}
                       >
-                        <span>{m === 'gpt-4o-mini' ? 'GPT-4o Mini' : 'GPT-4o'}</span>
-                        <span className="text-xs text-muted-foreground mt-0.5">
-                          {m === 'gpt-4o-mini' ? 'Faster · Lower cost · Recommended' : 'Slower · Higher cost · More detailed'}
-                        </span>
+                        <span>{m.label}</span>
+                        <span className="text-xs text-muted-foreground mt-0.5">{m.sub}</span>
                       </button>
                     ))}
                   </div>

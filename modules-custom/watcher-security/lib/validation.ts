@@ -170,7 +170,7 @@ export const WatcherSettingsSchema = z.object({
   nistTier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)], { errorMap: () => ({ message: 'NIST Tier must be 1, 2, 3, or 4' }) }).optional(),
   primaryContactName: z.string().max(200, 'Contact name must be 200 characters or fewer').optional(),
   primaryContactEmail: z.string().email('Must be a valid email address').max(254, 'Email must be 254 characters or fewer').optional(),
-  aiModel: z.enum(['gpt-4o-mini', 'gpt-4o'], { errorMap: () => ({ message: 'AI model must be gpt-4o-mini or gpt-4o' }) }).optional(),
+  aiModel: z.enum(['gpt-4o-mini', 'gpt-4o', 'gemini-2.0-flash', 'gemini-1.5-pro'], { errorMap: () => ({ message: 'Invalid AI model' }) }).optional(),
   // Playbook Library settings
   defaultPlaybookAttackType: z.enum(ATTACK_TYPES, { errorMap: () => ({ message: 'Invalid attack type' }) }).optional(),
   autoLinkPlaybook: z.boolean().optional(),
@@ -207,11 +207,15 @@ export const WatcherSettingsSchema = z.object({
 export const WatcherApiKeysUpdateSchema = z.object({
   openai_api_key: z.string().max(200, 'API key must be 200 characters or fewer').optional(),
   clear_openai_key: z.boolean().optional(),
+  gemini_api_key: z.string().max(200, 'API key must be 200 characters or fewer').optional(),
+  clear_gemini_key: z.boolean().optional(),
 }).openapi('WatcherApiKeysUpdate')
 
 export const WatcherApiKeysMaskedSchema = z.object({
   openai_api_key_set: z.boolean(),
   openai_api_key_masked: z.string().nullable(),
+  gemini_api_key_set: z.boolean(),
+  gemini_api_key_masked: z.string().nullable(),
 }).openapi('WatcherApiKeysMasked')
 
 export const TestConnectionResponseSchema = z.object({
