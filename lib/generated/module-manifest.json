@@ -1,0 +1,1357 @@
+{
+  "generatedAt": "2026-05-27T22:32:51.210Z",
+  "modules": [
+    {
+      "id": "watcher-security",
+      "group": "Security",
+      "name": "Watcher Security",
+      "description": "AI-native Incident Response playbook module based on the NIST Cybersecurity Framework",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "Shield",
+      "enabled": false,
+      "fullscreen": false,
+      "menuPriority": 10,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true,
+        "storage": true
+      },
+      "routes": [
+        {
+          "path": "/watcher-security",
+          "label": "Watcher Security",
+          "icon": "Shield",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "watcher_incidents",
+          "watcher_playbooks",
+          "watcher_evidence",
+          "watcher_nist_scores"
+        ]
+      },
+      "storage": {
+        "bucket": "watcher-security",
+        "maxFileSize": 26214400,
+        "allowedMimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/gif",
+          "image/webp",
+          "application/pdf",
+          "text/plain",
+          "text/csv",
+          "application/octet-stream"
+        ]
+      },
+      "npmDependencies": {},
+      "dashboard": {
+        "widgets": true,
+        "widgetComponents": [
+          "./components/dashboard-widget.tsx"
+        ]
+      },
+      "topBarIcon": {
+        "icon": "Shield",
+        "route": "/watcher-security",
+        "tooltip": "Watcher Security"
+      },
+      "submenu": {
+        "component": "./components/sidebar-submenu.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-custom\\watcher-security",
+      "sourceDir": "modules-custom",
+      "isOverridden": false,
+      "schemaSha256": "8c3c5e33cac5f4eb63690f450bb3953b1f987a5cf78b110aa6ef7a5ab59a1845"
+    },
+    {
+      "id": "brainstorm",
+      "group": "Creative",
+      "name": "Brainstorm",
+      "description": "Mind-map style brainstorming canvases powered by React Flow",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "Network",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 13,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true
+      },
+      "routes": [
+        {
+          "path": "/brainstorm",
+          "label": "Brainstorm",
+          "icon": "Network",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "brainstorm_boards",
+          "brainstorm_nodes",
+          "brainstorm_edges"
+        ]
+      },
+      "dashboard": {
+        "widgets": true,
+        "statCards": [
+          "./components/dashboard-stat-card.tsx"
+        ]
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\brainstorm",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "e430c87996e903766bb2305854a1e40d51b83457227672a45d02e0f3edecbc9a"
+    },
+    {
+      "id": "contacts",
+      "group": "People",
+      "name": "Contacts",
+      "description": "People and contacts management - organize and manage your professional and personal connections",
+      "version": "1.0.0",
+      "author": "ARI Team <ari@ari.software>",
+      "icon": "Users",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 20,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true
+      },
+      "routes": [
+        {
+          "path": "/contacts",
+          "label": "Contacts",
+          "icon": "Users",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "contacts"
+        ],
+        "migrations": "./database/migrations"
+      },
+      "dashboard": {
+        "widgets": true,
+        "statCards": [
+          "./components/dashboard-stat-card.tsx"
+        ]
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\contacts",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "701b1404d342172770c801dcbbf048aeaee2dca7136d7dad9762dada06a11f5c"
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "group": "Overview",
+      "description": "Overview of your tasks, fitness, and goals with quick stats and recent activity",
+      "version": "1.0.0",
+      "author": "ARI Team",
+      "icon": "BarChart3",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 1,
+      "permissions": {
+        "database": false,
+        "api": false,
+        "dashboard": false
+      },
+      "routes": [
+        {
+          "path": "/dashboard",
+          "label": "Dashboard",
+          "icon": "BarChart3",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [
+          "tasks"
+        ]
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\dashboard",
+      "sourceDir": "modules-core",
+      "isOverridden": false
+    },
+    {
+      "id": "documents",
+      "group": "Storage",
+      "name": "Documents",
+      "description": "Secure file storage with multi-provider support (Supabase, R2, S3)",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "FileBox",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 45,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": false
+      },
+      "routes": [
+        {
+          "path": "/documents",
+          "label": "Documents",
+          "icon": "FileBox",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "documents",
+          "document_folders",
+          "document_tags",
+          "document_tag_assignments"
+        ],
+        "migrations": "./database"
+      },
+      "submenu": {
+        "component": "./components/sidebar-submenu.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\documents",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "47ba895e767074ceeb758d9874039ff81fc4151137b93ce192cc0fb251ad5410"
+    },
+    {
+      "id": "focus-timer",
+      "name": "Focus Timer",
+      "group": "Tools",
+      "description": "Fullscreen focus timer with configurable durations",
+      "version": "1.0.0",
+      "icon": "Clock",
+      "enabled": true,
+      "routes": [],
+      "topBarIcon": {
+        "component": "./components/top-bar-icon.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\focus-timer",
+      "sourceDir": "modules-core",
+      "isOverridden": false
+    },
+    {
+      "id": "havoc-companions",
+      "group": "Entertainment",
+      "name": "Havoc Companions",
+      "description": "Three cute animal companions roam your screen and slowly cause delightful havoc to the interface.",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "PawPrint",
+      "enabled": false,
+      "fullscreen": false,
+      "menuPriority": 60,
+      "permissions": {
+        "database": false,
+        "api": true,
+        "dashboard": false
+      },
+      "routes": [
+        {
+          "path": "/havoc-companions",
+          "label": "Companions",
+          "icon": "PawPrint",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "globalProvider": {
+        "component": "./components/havoc-companions-provider.tsx",
+        "exportName": "HavocCompanionsProvider"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\havoc-companions",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "a6d4a1b646f3c076668f9f57c89795cd8de03ab131ab8d6931bb580db7e221d1"
+    },
+    {
+      "id": "knowledge-manager",
+      "group": "Knowledge",
+      "name": "Knowledge Manager",
+      "description": "Organize and manage your knowledge articles with tags for easy categorization and retrieval",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "BookOpen",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 30,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": false
+      },
+      "routes": [
+        {
+          "path": "/knowledge-manager",
+          "label": "Knowledge Manager",
+          "icon": "BookOpen",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "knowledge_articles",
+          "knowledge_collections"
+        ]
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\knowledge-manager",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "95e3956f271baf5e9df6ea314a09865e1f5d9dcdda7deb9eace8c8cc907e15c1"
+    },
+    {
+      "id": "module-template",
+      "group": "Welcome!",
+      "name": "Module Template",
+      "description": "A template module demonstrating all core features of the ARI module system",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "Package",
+      "enabled": false,
+      "fullscreen": false,
+      "menuPriority": 2,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true
+      },
+      "routes": [
+        {
+          "path": "/module-template",
+          "label": "Module Template",
+          "icon": "Package",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "module_template_entries"
+        ]
+      },
+      "npmDependencies": {},
+      "dashboard": {
+        "widgets": true,
+        "widgetComponents": [
+          "./components/widget.tsx"
+        ]
+      },
+      "settings": {
+        "panel": "./components/settings-panel.tsx"
+      },
+      "topBarIcon": {
+        "icon": "Hand",
+        "route": "/module-template",
+        "tooltip": "Module Template"
+      },
+      "submenu": {
+        "component": "./components/sidebar-submenu.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\module-template",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "0160a9d3e065af81c342e40e09eca905320fb8396915f3c74a1665d86238c15b"
+    },
+    {
+      "id": "music-player",
+      "group": "Entertainment",
+      "name": "Music Player",
+      "description": "Background YouTube music player with playlist management",
+      "version": "1.0.0",
+      "author": "ARI",
+      "icon": "Music",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 50,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": false
+      },
+      "routes": [
+        {
+          "path": "/music-player",
+          "label": "Music",
+          "icon": "Music",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "music_playlist"
+        ]
+      },
+      "topBarIcon": {
+        "component": "./components/top-bar-icon.tsx"
+      },
+      "globalProvider": {
+        "component": "./components/music-player-context.tsx",
+        "exportName": "MusicPlayerContextProvider"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\music-player",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "0a5c94f3d49508b172db1fd09bcd6ff2bbc64bcb8f3cf7ce2bc0b89b1d0cbe80"
+    },
+    {
+      "id": "notepad",
+      "name": "Notepad",
+      "group": "Tools",
+      "description": "Quick notes with version history",
+      "version": "1.0.0",
+      "icon": "StickyNote",
+      "enabled": true,
+      "routes": [
+        {
+          "path": "/notepad",
+          "label": "Notepad",
+          "icon": "StickyNote",
+          "sidebarPosition": "hidden"
+        }
+      ],
+      "topBarIcon": {
+        "component": "./components/notepad-top-bar-icon.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\notepad",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "45afd2165d21ce7c7d8ec6e2e78622cced39931915d45df2fdcf2c4ec72fb03d"
+    },
+    {
+      "id": "quotes",
+      "group": "Motivation",
+      "name": "Quotes",
+      "description": "Manage and organize your collection of inspirational quotes",
+      "version": "1.0.0",
+      "author": "ARI Team <ari@ari.software>",
+      "icon": "Quote",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 15,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true
+      },
+      "routes": [
+        {
+          "path": "/quotes",
+          "label": "Quotes",
+          "icon": "Quote",
+          "sidebarPosition": "main"
+        }
+      ],
+      "dependencies": {
+        "modules": [],
+        "coreFeatures": []
+      },
+      "database": {
+        "tables": [
+          "quotes"
+        ]
+      },
+      "settings": {
+        "panel": "./components/settings-panel.tsx"
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\quotes",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "a3ad38db239ee27f22624266af2f233e0580b65ad67d98b4ade98713fc38ae49"
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks",
+      "group": "Todo",
+      "description": "Task management with priority radar, analytics, and focus timer",
+      "version": "1.0.0",
+      "author": "ARI Team",
+      "icon": "CheckSquare",
+      "enabled": true,
+      "fullscreen": false,
+      "menuPriority": 2,
+      "permissions": {
+        "database": true,
+        "api": true,
+        "dashboard": true
+      },
+      "routes": [
+        {
+          "path": "/tasks",
+          "label": "Tasks",
+          "icon": "CheckSquare",
+          "sidebarPosition": "main"
+        },
+        {
+          "path": "/tasks/add",
+          "label": "Add Task",
+          "icon": "Plus",
+          "sidebarPosition": "none"
+        },
+        {
+          "path": "/tasks/radar",
+          "label": "Task Radar",
+          "icon": "Radar",
+          "sidebarPosition": "none"
+        },
+        {
+          "path": "/tasks/edit",
+          "label": "Edit Task",
+          "icon": "Pencil",
+          "sidebarPosition": "none"
+        }
+      ],
+      "globalProvider": {
+        "component": "./components/quick-add-task-sheet.tsx",
+        "exportName": "QuickAddTaskProvider"
+      },
+      "database": {
+        "tables": [
+          "tasks"
+        ]
+      },
+      "dashboard": {
+        "widgets": true,
+        "statCards": [
+          "./components/dashboard-stat-card.tsx"
+        ],
+        "widgetComponents": [
+          "./components/dashboard-activity-widget.tsx",
+          "./components/dashboard-radar-widget.tsx"
+        ]
+      },
+      "path": "C:\\Users\\ethan\\ARI\\modules-core\\tasks",
+      "sourceDir": "modules-core",
+      "isOverridden": false,
+      "schemaSha256": "cec7381468141553f59df2bdd387543b290cc0dcf2943b403ddd37b763f05579"
+    }
+  ],
+  "publicRoutes": [
+    {
+      "moduleId": "core",
+      "path": "auth/bootstrap",
+      "fullPath": "/api/auth/bootstrap",
+      "methods": [
+        "POST"
+      ],
+      "security": {
+        "type": "core",
+        "rateLimit": true
+      },
+      "description": "Core route declared public via export const isPublic = true"
+    },
+    {
+      "moduleId": "core",
+      "path": "download-env",
+      "fullPath": "/api/download-env",
+      "methods": [
+        "POST"
+      ],
+      "security": {
+        "type": "core",
+        "rateLimit": true,
+        "requiresAuthIfUsers": true
+      },
+      "description": "Core route declared public via export const isPublic = true"
+    },
+    {
+      "moduleId": "core",
+      "path": "onboarding/save-env",
+      "fullPath": "/api/onboarding/save-env",
+      "methods": [
+        "POST"
+      ],
+      "security": {
+        "type": "core",
+        "rateLimit": true,
+        "requiresAuthIfUsers": true
+      },
+      "description": "Core route declared public via export const isPublic = true"
+    }
+  ],
+  "coreApiRoutes": [
+    {
+      "path": "api-keys",
+      "fullPath": "/api/api-keys",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "api-keys/[id]",
+      "fullPath": "/api/api-keys/[id]",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "auth/bootstrap",
+      "fullPath": "/api/auth/bootstrap",
+      "methods": [
+        "POST"
+      ],
+      "debugRole": "auth-bootstrap",
+      "isPublic": true,
+      "hasRateLimit": true
+    },
+    {
+      "path": "backup/export",
+      "fullPath": "/api/backup/export",
+      "methods": [
+        "POST"
+      ],
+      "debugRole": "backup-export"
+    },
+    {
+      "path": "backup/import",
+      "fullPath": "/api/backup/import",
+      "methods": [
+        "POST",
+        "PUT"
+      ]
+    },
+    {
+      "path": "backup/verify",
+      "fullPath": "/api/backup/verify",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "backup-verify"
+    },
+    {
+      "path": "download-env",
+      "fullPath": "/api/download-env",
+      "methods": [
+        "POST"
+      ],
+      "isPublic": true,
+      "hasRateLimit": true,
+      "requiresAuthIfUsers": true
+    },
+    {
+      "path": "health",
+      "fullPath": "/api/health",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "health-database"
+    },
+    {
+      "path": "health/auth-config",
+      "fullPath": "/api/health/auth-config",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "auth-config"
+    },
+    {
+      "path": "health/module-status",
+      "fullPath": "/api/health/module-status",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "health-module-status"
+    },
+    {
+      "path": "health/rls-test",
+      "fullPath": "/api/health/rls-test",
+      "methods": [
+        "POST"
+      ],
+      "debugRole": "health-rls-test"
+    },
+    {
+      "path": "license/status",
+      "fullPath": "/api/license/status",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "license/validate",
+      "fullPath": "/api/license/validate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "modules",
+      "fullPath": "/api/modules",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/all",
+      "fullPath": "/api/modules/all",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "modules-list-all"
+    },
+    {
+      "path": "modules/batch",
+      "fullPath": "/api/modules/batch",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/download",
+      "fullPath": "/api/modules/download",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/enabled",
+      "fullPath": "/api/modules/enabled",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "modules/github-sync",
+      "fullPath": "/api/modules/github-sync",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/library",
+      "fullPath": "/api/modules/library",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "modules/migrate",
+      "fullPath": "/api/modules/migrate",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/order",
+      "fullPath": "/api/modules/order",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "modules/refresh",
+      "fullPath": "/api/modules/refresh",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "onboarding/save-env",
+      "fullPath": "/api/onboarding/save-env",
+      "methods": [
+        "POST"
+      ],
+      "debugRole": "onboarding-save-env",
+      "isPublic": true,
+      "hasRateLimit": true,
+      "requiresAuthIfUsers": true
+    },
+    {
+      "path": "openapi.json",
+      "fullPath": "/api/openapi.json",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "openapi-spec"
+    },
+    {
+      "path": "project-dir",
+      "fullPath": "/api/project-dir",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "project-dir"
+    },
+    {
+      "path": "settings/api-keys",
+      "fullPath": "/api/settings/api-keys",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "settings/github",
+      "fullPath": "/api/settings/github",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "settings/storage",
+      "fullPath": "/api/settings/storage",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "storage/delete",
+      "fullPath": "/api/storage/delete",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "storage/list",
+      "fullPath": "/api/storage/list",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "storage/serve/[...path]",
+      "fullPath": "/api/storage/serve/[...path]",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "storage/upload",
+      "fullPath": "/api/storage/upload",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "system/db-mode",
+      "fullPath": "/api/system/db-mode",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "system-db-mode"
+    },
+    {
+      "path": "telemetry",
+      "fullPath": "/api/telemetry",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "test-connection",
+      "fullPath": "/api/test-connection",
+      "methods": [
+        "GET"
+      ],
+      "debugRole": "test-connection"
+    },
+    {
+      "path": "theme",
+      "fullPath": "/api/theme",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "user-preferences",
+      "fullPath": "/api/user-preferences",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    }
+  ],
+  "moduleApiRoutes": [
+    {
+      "path": "boards",
+      "fullPath": "/api/modules/brainstorm/boards",
+      "moduleId": "brainstorm",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "boards/[id]",
+      "fullPath": "/api/modules/brainstorm/boards/[id]",
+      "moduleId": "brainstorm",
+      "methods": [
+        "GET",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "stats",
+      "fullPath": "/api/modules/brainstorm/stats",
+      "moduleId": "brainstorm",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "(root)",
+      "fullPath": "/api/modules/contacts",
+      "moduleId": "contacts",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "[id]",
+      "fullPath": "/api/modules/contacts/[id]",
+      "moduleId": "contacts",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "files",
+      "fullPath": "/api/modules/documents/files",
+      "moduleId": "documents",
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ]
+    },
+    {
+      "path": "files/[id]",
+      "fullPath": "/api/modules/documents/files/[id]",
+      "moduleId": "documents",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "files/[id]/download",
+      "fullPath": "/api/modules/documents/files/[id]/download",
+      "moduleId": "documents",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "files/[id]/restore",
+      "fullPath": "/api/modules/documents/files/[id]/restore",
+      "moduleId": "documents",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "folders",
+      "fullPath": "/api/modules/documents/folders",
+      "moduleId": "documents",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "folders/[id]",
+      "fullPath": "/api/modules/documents/folders/[id]",
+      "moduleId": "documents",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/documents/settings",
+      "moduleId": "documents",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "tags",
+      "fullPath": "/api/modules/documents/tags",
+      "moduleId": "documents",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "tags/[id]",
+      "fullPath": "/api/modules/documents/tags/[id]",
+      "moduleId": "documents",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "trash/empty",
+      "fullPath": "/api/modules/documents/trash/empty",
+      "moduleId": "documents",
+      "methods": [
+        "POST",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/havoc-companions/settings",
+      "moduleId": "havoc-companions",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "collections",
+      "fullPath": "/api/modules/knowledge-manager/collections",
+      "moduleId": "knowledge-manager",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "collections/[id]",
+      "fullPath": "/api/modules/knowledge-manager/collections/[id]",
+      "moduleId": "knowledge-manager",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "data",
+      "fullPath": "/api/modules/knowledge-manager/data",
+      "moduleId": "knowledge-manager",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "data/[id]",
+      "fullPath": "/api/modules/knowledge-manager/data/[id]",
+      "moduleId": "knowledge-manager",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "data",
+      "fullPath": "/api/modules/module-template/data",
+      "moduleId": "module-template",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/module-template/settings",
+      "moduleId": "module-template",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "upload",
+      "fullPath": "/api/modules/module-template/upload",
+      "moduleId": "module-template",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/music-player/settings",
+      "moduleId": "music-player",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "songs",
+      "fullPath": "/api/modules/music-player/songs",
+      "moduleId": "music-player",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "songs/reorder",
+      "fullPath": "/api/modules/music-player/songs/reorder",
+      "moduleId": "music-player",
+      "methods": [
+        "PUT"
+      ]
+    },
+    {
+      "path": "(root)",
+      "fullPath": "/api/modules/notepad",
+      "moduleId": "notepad",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "revisions",
+      "fullPath": "/api/modules/notepad/revisions",
+      "moduleId": "notepad",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "quotes",
+      "fullPath": "/api/modules/quotes/quotes",
+      "moduleId": "quotes",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/quotes/settings",
+      "moduleId": "quotes",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "(root)",
+      "fullPath": "/api/modules/tasks",
+      "moduleId": "tasks",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "analytics",
+      "fullPath": "/api/modules/tasks/analytics",
+      "moduleId": "tasks",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "increment-completion",
+      "fullPath": "/api/modules/tasks/increment-completion",
+      "moduleId": "tasks",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "priorities",
+      "fullPath": "/api/modules/tasks/priorities",
+      "moduleId": "tasks",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ]
+    },
+    {
+      "path": "ai/debrief/[id]",
+      "fullPath": "/api/modules/watcher-security/ai/debrief/[id]",
+      "moduleId": "watcher-security",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "ai/playbook",
+      "fullPath": "/api/modules/watcher-security/ai/playbook",
+      "moduleId": "watcher-security",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "ai/test-connection",
+      "fullPath": "/api/modules/watcher-security/ai/test-connection",
+      "moduleId": "watcher-security",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "ai/triage",
+      "fullPath": "/api/modules/watcher-security/ai/triage",
+      "moduleId": "watcher-security",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
+      "path": "analytics",
+      "fullPath": "/api/modules/watcher-security/analytics",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "evidence",
+      "fullPath": "/api/modules/watcher-security/evidence",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "evidence/[id]",
+      "fullPath": "/api/modules/watcher-security/evidence/[id]",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "incidents",
+      "fullPath": "/api/modules/watcher-security/incidents",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "incidents/[id]",
+      "fullPath": "/api/modules/watcher-security/incidents/[id]",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "incidents/[id]/steps",
+      "fullPath": "/api/modules/watcher-security/incidents/[id]/steps",
+      "moduleId": "watcher-security",
+      "methods": [
+        "PATCH"
+      ]
+    },
+    {
+      "path": "nist-scores",
+      "fullPath": "/api/modules/watcher-security/nist-scores",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "playbooks",
+      "fullPath": "/api/modules/watcher-security/playbooks",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    },
+    {
+      "path": "playbooks/[id]",
+      "fullPath": "/api/modules/watcher-security/playbooks/[id]",
+      "moduleId": "watcher-security",
+      "methods": [
+        "PATCH",
+        "DELETE"
+      ]
+    },
+    {
+      "path": "settings",
+      "fullPath": "/api/modules/watcher-security/settings",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    },
+    {
+      "path": "settings/api-keys",
+      "fullPath": "/api/modules/watcher-security/settings/api-keys",
+      "moduleId": "watcher-security",
+      "methods": [
+        "GET",
+        "PUT"
+      ]
+    }
+  ]
+}
