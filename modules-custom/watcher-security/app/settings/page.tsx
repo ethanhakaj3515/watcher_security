@@ -274,12 +274,80 @@ export default function WatcherSettingsPage() {
         <TabsContent value="api-keys" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>OpenAI Integration</CardTitle>
+              <CardTitle>AI Provider</CardTitle>
               <CardDescription>
-                Required for AI triage, playbook generation, and post-incident debrief reports.
+                Choose your AI provider and model for triage, playbook generation, and debrief reports.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
+
+              {/* Provider selector */}
+              <div className="flex flex-col gap-2">
+                <Label>Provider</Label>
+                <div className="flex gap-3">
+                  {([
+                    { id: 'openai', label: 'OpenAI', sub: 'GPT-4o models' },
+                    { id: 'google', label: 'Google Gemini', sub: 'Gemini models' },
+                  ] as const).map((p) => {
+                    const isActive = p.id === 'openai'
+                      ? !aiModel.startsWith('gemini-')
+                      : aiModel.startsWith('gemini-')
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          if (p.id === 'openai' && aiModel.startsWith('gemini-')) setAiModel('gpt-4o-mini')
+                          if (p.id === 'google' && !aiModel.startsWith('gemini-')) setAiModel('gemini-2.0-flash')
+                        }}
+                        className={`flex flex-1 flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
+                          isActive
+                            ? 'border-foreground bg-foreground/5 font-medium'
+                            : 'border-border hover:border-foreground/40'
+                        }`}
+                      >
+                        <span>{p.label}</span>
+                        <span className="text-xs text-muted-foreground mt-0.5">{p.sub}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Model selector — filtered by provider */}
+              <div className="flex flex-col gap-2">
+                <Label>Model</Label>
+                {settingsLoading ? (
+                  <div className="flex gap-2 h-16 rounded-md bg-muted animate-pulse" />
+                ) : (
+                  <div className="flex gap-2">
+                    {(aiModel.startsWith('gemini-')
+                      ? [
+                          { id: 'gemini-2.0-flash' as const, label: 'Gemini 2.0 Flash', sub: 'Fast · low cost · recommended' },
+                          { id: 'gemini-1.5-pro' as const, label: 'Gemini 1.5 Pro', sub: 'Detailed · higher cost' },
+                        ]
+                      : [
+                          { id: 'gpt-4o-mini' as const, label: 'GPT-4o Mini', sub: 'Fast · low cost · recommended' },
+                          { id: 'gpt-4o' as const, label: 'GPT-4o', sub: 'Detailed · higher cost' },
+                        ]
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setAiModel(m.id)}
+                        className={`flex flex-1 flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
+                          aiModel === m.id
+                            ? 'border-foreground bg-foreground/5 font-medium'
+                            : 'border-border hover:border-foreground/40'
+                        }`}
+                      >
+                        <span>{m.label}</span>
+                        <span className="text-xs text-muted-foreground mt-0.5">{m.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {/* OpenAI API Key */}
               <div className="flex flex-col gap-2">
@@ -361,38 +429,6 @@ export default function WatcherSettingsPage() {
                     Google AI Studio
                   </a>.
                 </p>
-              </div>
-
-              {/* AI Model selector */}
-              <div className="flex flex-col gap-2">
-                <Label>AI Model</Label>
-                <p className="text-xs text-muted-foreground">Select which model all AI features use. Only configure keys for the provider you choose.</p>
-                {settingsLoading ? (
-                  <div className="grid grid-cols-2 gap-2 h-20 rounded-md bg-muted animate-pulse" />
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    {([
-                      { id: 'gpt-4o-mini', label: 'GPT-4o Mini', sub: 'OpenAI · fast · low cost', badge: 'OpenAI' },
-                      { id: 'gpt-4o', label: 'GPT-4o', sub: 'OpenAI · detailed · higher cost', badge: 'OpenAI' },
-                      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', sub: 'Google · fast · low cost', badge: 'Google' },
-                      { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', sub: 'Google · detailed · higher cost', badge: 'Google' },
-                    ] as const).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setAiModel(m.id)}
-                        className={`flex flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
-                          aiModel === m.id
-                            ? 'border-foreground bg-foreground/5 font-medium'
-                            : 'border-border hover:border-foreground/40'
-                        }`}
-                      >
-                        <span>{m.label}</span>
-                        <span className="text-xs text-muted-foreground mt-0.5">{m.sub}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
 
               {/* Test connection */}
