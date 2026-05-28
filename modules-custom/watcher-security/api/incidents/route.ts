@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     const settingsRows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
     const modSettings = (settingsRows[0]?.settings ?? {}) as Record<string, unknown>

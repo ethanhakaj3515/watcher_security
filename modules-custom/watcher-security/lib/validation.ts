@@ -52,6 +52,9 @@ export const WatcherIncidentSchema = z.object({
   status: z.enum(INCIDENT_STATUSES),
   recommended_playbook_id: z.string().uuid().nullable(),
   notes: z.string().nullable(),
+  debrief_text: z.string().nullable(),
+  step_completions: z.record(z.string(), z.boolean()),
+  status_history: z.array(z.object({ status: z.enum(INCIDENT_STATUSES), at: z.string() })),
   created_at: z.string(),
   updated_at: z.string(),
 }).openapi('WatcherIncident')
@@ -170,7 +173,7 @@ export const WatcherSettingsSchema = z.object({
   nistTier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)], { errorMap: () => ({ message: 'NIST Tier must be 1, 2, 3, or 4' }) }).optional(),
   primaryContactName: z.string().max(200, 'Contact name must be 200 characters or fewer').optional(),
   primaryContactEmail: z.string().email('Must be a valid email address').max(254, 'Email must be 254 characters or fewer').optional(),
-  aiModel: z.enum(['gpt-4o-mini', 'gpt-4o', 'gemini-2.0-flash', 'gemini-1.5-pro'], { errorMap: () => ({ message: 'Invalid AI model' }) }).optional(),
+  aiModel: z.string().min(1, 'Model name cannot be empty').max(100, 'Model name must be 100 characters or fewer').optional(),
   // Playbook Library settings
   defaultPlaybookAttackType: z.enum(ATTACK_TYPES, { errorMap: () => ({ message: 'Invalid attack type' }) }).optional(),
   autoLinkPlaybook: z.boolean().optional(),

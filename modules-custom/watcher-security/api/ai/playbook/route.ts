@@ -3,7 +3,7 @@ import { getAuthenticatedUser } from '@/lib/auth-helpers'
 import { validateRequestBody, createErrorResponse } from '@/lib/api-helpers'
 import { aiPlaybookRequestSchema } from '@/modules/watcher-security/lib/validation'
 import { ATTACK_TYPE_LABELS } from '@/modules/watcher-security/lib/playbooks'
-import { callAiCompletion } from '@/modules/watcher-security/lib/ai-client'
+import { callAiCompletion, parseAiJson } from '@/modules/watcher-security/lib/ai-client'
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
 import { moduleSettings } from '@/lib/db/schema'
@@ -77,8 +77,9 @@ Each step should be a single sentence of 20-150 characters. Be specific and tech
 
     let result: Record<string, unknown>
     try {
-      result = JSON.parse(content)
-    } catch {
+      result = parseAiJson(content)
+    } catch (parseErr) {
+      console.error('AI playbook JSON parse failed. Raw content:', content.slice(0, 500))
       return createErrorResponse('AI returned malformed JSON', 502)
     }
 

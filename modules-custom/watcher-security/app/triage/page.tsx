@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog'
 import {
   AlertTriangle, Plus, Trash2, Loader2, ChevronDown, Shield, Sparkles, Printer,
-  Clock, FileText,
+  Clock, CheckCircle2, AlertCircle, Info,
 } from 'lucide-react'
 import {
   useWatcherIncidents,
@@ -31,7 +31,7 @@ import {
 import { ATTACK_TYPE_LABELS, ATTACK_CATEGORIES, calculateSeverity, BUILT_IN_PLAYBOOKS } from '@/modules/watcher-security/lib/playbooks'
 import type {
   AttackType, IncidentStatus, SeverityLevel, CreateIncidentRequest, WatcherIncident,
-  StepCompletions, StatusHistoryEntry, AiDebriefResult,
+  StepCompletions, StatusHistoryEntry, AiDebriefResult, AiDebriefRecommendation,
 } from '@/modules/watcher-security/types'
 
 const SEVERITY_COLORS: Record<SeverityLevel, string> = {
@@ -108,6 +108,19 @@ function SeverityPreview({ form }: { form: TriageForm }) {
 
 const DEFAULT_SLA: Record<SeverityLevel, number> = { critical: 4, high: 8, medium: 24, low: 72 }
 
+const RESIDUAL_RISK_STYLE: Record<string, string> = {
+  low: 'border-green-300 bg-green-50 text-green-800 dark:bg-green-950/40 dark:text-green-300 dark:border-green-800',
+  medium: 'border-yellow-300 bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-800',
+  high: 'border-orange-300 bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800',
+  critical: 'border-red-300 bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800',
+}
+
+const REC_PRIORITY_STYLE: Record<string, string> = {
+  critical: 'bg-red-100 text-red-800 border-red-300 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800',
+  high: 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800',
+  medium: 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-950/50 dark:text-yellow-300 dark:border-yellow-800',
+}
+
 function SlaBadge({ incident, slaTargets }: {
   incident: WatcherIncident
   slaTargets?: Record<SeverityLevel, number>
@@ -138,32 +151,158 @@ function SlaBadge({ incident, slaTargets }: {
   )
 }
 
-function DebriefView({ debrief }: { debrief: AiDebriefResult }) {
+function DebriefView({ debrief, incident }: { debrief: AiDebriefResult; incident: WatcherIncident }) {
+  const history = (incident.status_history ?? []) as StatusHistoryEntry[]
+  const openEntry = history.find((e) => e.status === 'open')
+  const closedEntry = history.find((e) => e.status === 'closed')
+  const mttr = (() => {
+    if (!openEntry || !closedEntry) return null
+    const hrs = (new Date(closedEntry.at).getTime() - new Date(openEntry.at).getTime()) / 3_600_000
+    return hrs < 1 ? `${Math.round(hrs * 60)}m` : `${hrs.toFixed(1)}h`
+  })()
+
+  const stepStats = (() => {
+    const c = incident.step_completions ?? {}
+    const keys = Object.keys(c)
+    if (!keys.length) return null
+    const done = keys.filter((k) => c[k]).length
+    return { done, total: keys.length, pct: Math.round((done / keys.length) * 100) }
+  })()
+
+  const PHASE_KEYS_LOCAL = ['detection_steps', 'containment_steps', 'eradication_steps', 'recovery_steps'] as const
+  const PHASE_LABELS_LOCAL: Record<string, string> = {
+    detection_steps: 'Detection', containment_steps: 'Containment',
+    eradication_steps: 'Eradication', recovery_steps: 'Recovery',
+  }
+  const phaseBreakdown = PHASE_KEYS_LOCAL.map((ph) => {
+    const c = incident.step_completions ?? {}
+    const keys = Object.keys(c).filter((k) => k.startsWith(ph))
+    if (!keys.length) return null
+    const done = keys.filter((k) => c[k]).length
+    return { label: PHASE_LABELS_LOCAL[ph], done, total: keys.length }
+  }).filter(Boolean) as { label: string; done: number; total: number }[]
+
   return (
-    <div className="space-y-3 text-sm">
-      <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Executive Summary</p>
-        <p>{debrief.executive_summary}</p>
+    <div className="space-y-5 text-sm">
+
+      {/* ── Metrics row ────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {mttr && (
+          <div className="rounded-lg border bg-muted/30 p-3 text-center">
+            <p className="text-xs text-muted-foreground mb-0.5">MTTR</p>
+            <p className="text-xl font-bold">{mttr}</p>
+          </div>
+        )}
+        {stepStats && (
+          <div className="rounded-lg border bg-muted/30 p-3 text-center">
+            <p className="text-xs text-muted-foreground mb-0.5">Steps Done</p>
+            <p className="text-xl font-bold">{stepStats.pct}%</p>
+            <p className="text-xs text-muted-foreground">{stepStats.done}/{stepStats.total}</p>
+          </div>
+        )}
+        <div className="rounded-lg border bg-muted/30 p-3 text-center">
+          <p className="text-xs text-muted-foreground mb-0.5">Severity</p>
+          <p className={cn('text-sm font-bold uppercase mt-1 rounded px-1.5 py-0.5 inline-block', SEVERITY_COLORS[incident.severity_level])}>
+            {incident.severity_level}
+          </p>
+        </div>
+        {debrief.residual_risk && (
+          <div className={cn('rounded-lg border p-3 text-center', RESIDUAL_RISK_STYLE[debrief.residual_risk] ?? '')}>
+            <p className="text-xs opacity-70 mb-0.5">Residual Risk</p>
+            <p className="text-sm font-bold uppercase mt-1">{debrief.residual_risk}</p>
+          </div>
+        )}
       </div>
-      <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Root Cause</p>
-        <p>{debrief.root_cause}</p>
+
+      {/* ── Phase breakdown (if any steps tracked) ─────────────────────── */}
+      {phaseBreakdown.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {phaseBreakdown.map((p) => (
+            <div key={p.label} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              {p.done === p.total
+                ? <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                : <AlertCircle className="w-3.5 h-3.5 text-orange-400 shrink-0" />}
+              <span>{p.label}: {p.done}/{p.total}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Executive Summary ──────────────────────────────────────────── */}
+      <div className="rounded-lg border-l-4 border-l-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 pl-4 pr-3 py-3">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">Executive Summary</p>
+        <p className="leading-relaxed">{debrief.executive_summary}</p>
       </div>
+
+      {/* ── Attack Analysis ────────────────────────────────────────────── */}
+      {(debrief.attack_analysis || debrief.root_cause) && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">Attack Analysis</p>
+          <p className="leading-relaxed">{debrief.attack_analysis ?? debrief.root_cause}</p>
+        </div>
+      )}
+
+      {/* ── Impact Assessment ──────────────────────────────────────────── */}
+      {debrief.impact_assessment && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">Impact Assessment</p>
+          <p className="leading-relaxed">{debrief.impact_assessment}</p>
+        </div>
+      )}
+
+      {/* ── Response Effectiveness ─────────────────────────────────────── */}
+      {(debrief.response_effectiveness || debrief.timeline_summary) && (
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">Response Effectiveness</p>
+          <p className="leading-relaxed">{debrief.response_effectiveness ?? debrief.timeline_summary}</p>
+        </div>
+      )}
+
+      {/* ── Lessons Learned ────────────────────────────────────────────── */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Timeline</p>
-        <p>{debrief.timeline_summary}</p>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Lessons Learned</p>
+        <ol className="space-y-2">
+          {debrief.lessons_learned.map((l, i) => (
+            <li key={i} className="flex gap-2.5">
+              <span className="shrink-0 w-5 h-5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 text-xs font-bold flex items-center justify-center mt-0.5">
+                {i + 1}
+              </span>
+              <span className="leading-relaxed">{l}</span>
+            </li>
+          ))}
+        </ol>
       </div>
+
+      {/* ── Recommendations ────────────────────────────────────────────── */}
       <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Lessons Learned</p>
-        <ul className="list-disc pl-4 space-y-1">
-          {debrief.lessons_learned.map((l: string, i: number) => <li key={i}>{l}</li>)}
-        </ul>
-      </div>
-      <div>
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Recommendations</p>
-        <ul className="list-disc pl-4 space-y-1">
-          {debrief.recommendations.map((r: string, i: number) => <li key={i}>{r}</li>)}
-        </ul>
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Recommendations</p>
+        <div className="space-y-2">
+          {debrief.recommendations.map((rec, i) => {
+            if (typeof rec === 'string') {
+              return (
+                <div key={i} className="rounded-lg border bg-muted/20 p-3 flex gap-3 items-start">
+                  <Info className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5" />
+                  <p className="leading-relaxed">{rec}</p>
+                </div>
+              )
+            }
+            const r = rec as AiDebriefRecommendation
+            return (
+              <div key={i} className="rounded-lg border bg-muted/20 p-3 flex gap-3 items-start">
+                <span className={cn(
+                  'shrink-0 px-1.5 py-0.5 rounded border text-xs font-bold uppercase mt-0.5',
+                  REC_PRIORITY_STYLE[r.priority] ?? REC_PRIORITY_STYLE.medium,
+                )}>
+                  {r.priority}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium leading-snug">{r.action}</p>
+                  {r.rationale && <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{r.rationale}</p>}
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </div>
   )
@@ -434,12 +573,19 @@ function IncidentRow({
 
             {/* Debrief preview */}
             {debrief && (
-              <div className="rounded-lg bg-muted/50 border p-3">
-                <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> AI Debrief
-                </p>
-                <p className="text-xs">{debrief.executive_summary}</p>
-                <Button variant="link" size="sm" className="h-auto p-0 text-xs mt-1" onClick={() => setDebriefOpen(true)}>
+              <div className="rounded-lg bg-muted/50 border p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" /> AI Debrief
+                  </p>
+                  {debrief.residual_risk && (
+                    <span className={cn('text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border', RESIDUAL_RISK_STYLE[debrief.residual_risk] ?? '')}>
+                      {debrief.residual_risk} risk
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">{debrief.executive_summary}</p>
+                <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={() => setDebriefOpen(true)}>
                   View full debrief →
                 </Button>
               </div>
@@ -461,17 +607,22 @@ function IncidentRow({
                 <Printer className="w-3.5 h-3.5 mr-1" />
                 Export PDF
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={handleDebrief}
-                disabled={generateDebrief.isPending}
-              >
-                {generateDebrief.isPending
-                  ? <><Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />Generating...</>
-                  : <><Sparkles className="w-3.5 h-3.5 mr-1" />{debrief ? 'Regenerate Debrief' : 'AI Debrief'}</>}
-              </Button>
+              <div className="flex flex-col gap-0.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs"
+                  onClick={handleDebrief}
+                  disabled={generateDebrief.isPending}
+                >
+                  {generateDebrief.isPending
+                    ? <><Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />Generating...</>
+                    : <><Sparkles className="w-3.5 h-3.5 mr-1" />{debrief ? 'Regenerate Debrief' : 'AI Debrief'}</>}
+                </Button>
+                {incident.status !== 'closed' && (
+                  <p className="text-[10px] text-muted-foreground pl-0.5">Best after incident is closed</p>
+                )}
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -519,7 +670,7 @@ function IncidentRow({
               Post-Incident Debrief — {incident.title}
             </DialogTitle>
           </DialogHeader>
-          {debrief && <DebriefView debrief={debrief} />}
+          {debrief && <DebriefView debrief={debrief} incident={incident} />}
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => printIncidentReport(incident, debrief)}>
               <Printer className="w-3.5 h-3.5 mr-1.5" />

@@ -57,7 +57,7 @@ export async function GET(_request: NextRequest) {
     const intRows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, INTEGRATIONS_MODULE_ID))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, INTEGRATIONS_MODULE_ID)))
         .limit(1)
     )
     const intSettings = (intRows[0]?.settings ?? {}) as Record<string, unknown>
@@ -67,7 +67,7 @@ export async function GET(_request: NextRequest) {
     const watcherRows = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, WATCHER_MODULE_ID))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, WATCHER_MODULE_ID)))
         .limit(1)
     )
     const watcherSettings = (watcherRows[0]?.settings ?? {}) as Record<string, unknown>

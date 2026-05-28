@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/auth-helpers'
 import { validateRequestBody, createErrorResponse } from '@/lib/api-helpers'
 import { aiTriageRequestSchema } from '@/modules/watcher-security/lib/validation'
-import { callAiCompletion } from '@/modules/watcher-security/lib/ai-client'
+import { callAiCompletion, parseAiJson } from '@/modules/watcher-security/lib/ai-client'
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
 import { moduleSettings } from '@/lib/db/schema'
@@ -78,8 +78,9 @@ Respond with only valid JSON.`
 
     let result: Record<string, unknown>
     try {
-      result = JSON.parse(content)
-    } catch {
+      result = parseAiJson(content)
+    } catch (parseErr) {
+      console.error('AI triage JSON parse failed. Raw content:', content.slice(0, 500))
       return createErrorResponse('AI returned malformed JSON', 502)
     }
 

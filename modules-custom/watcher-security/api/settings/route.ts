@@ -5,7 +5,7 @@ import { WatcherSettingsSchema, SettingsSavedSchema } from '@/modules/watcher-se
 import { registry } from '@/lib/openapi/registry'
 import { DEFAULT_SECURITY, ErrorResponseSchema, InternalServerErrorResponse } from '@/lib/openapi/common'
 import { moduleSettings } from '@/lib/db/schema'
-import { eq, sql } from 'drizzle-orm'
+import { eq, and, sql } from 'drizzle-orm'
 
 registry.registerPath({
   method: 'get',
@@ -45,7 +45,7 @@ export async function GET(_request: NextRequest) {
     const data = await withRLS((db) =>
       db.select({ settings: moduleSettings.settings })
         .from(moduleSettings)
-        .where(eq(moduleSettings.moduleId, 'watcher-security'))
+        .where(and(eq(moduleSettings.userId, user.id), eq(moduleSettings.moduleId, 'watcher-security')))
         .limit(1)
     )
 

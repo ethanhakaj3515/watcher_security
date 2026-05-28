@@ -74,7 +74,7 @@ export interface WatcherSettings {
   nistTier: 1 | 2 | 3 | 4
   primaryContactName: string
   primaryContactEmail: string
-  aiModel?: 'gpt-4o-mini' | 'gpt-4o' | 'gemini-2.0-flash' | 'gemini-1.5-pro'
+  aiModel?: string
   defaultPlaybookAttackType?: AttackType
   autoLinkPlaybook?: boolean
   playbookAiPanelOpen?: boolean
@@ -188,10 +188,21 @@ export interface AiPlaybookResult {
   recovery_steps: string[]
 }
 
+export interface AiDebriefRecommendation {
+  priority: 'critical' | 'high' | 'medium'
+  action: string
+  rationale: string
+}
+
 export interface AiDebriefResult {
   executive_summary: string
-  root_cause: string
-  timeline_summary: string
+  attack_analysis: string
+  impact_assessment: string
+  response_effectiveness: string
   lessons_learned: string[]
-  recommendations: string[]
+  recommendations: (AiDebriefRecommendation | string)[]
+  residual_risk: 'low' | 'medium' | 'high' | 'critical'
+  // legacy fields — kept for backward compat with old stored debriefs
+  root_cause?: string
+  timeline_summary?: string
 }

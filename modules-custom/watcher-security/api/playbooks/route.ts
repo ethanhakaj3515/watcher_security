@@ -42,12 +42,13 @@ registry.registerPath({
 })
 
 function normalizePlaybook(row: typeof watcherPlaybooks.$inferSelect) {
+  const { detectionSteps, containmentSteps, eradicationSteps, recoverySteps, ...rest } = row
   return {
-    ...row,
-    detection_steps: Array.isArray(row.detectionSteps) ? row.detectionSteps : [],
-    containment_steps: Array.isArray(row.containmentSteps) ? row.containmentSteps : [],
-    eradication_steps: Array.isArray(row.eradicationSteps) ? row.eradicationSteps : [],
-    recovery_steps: Array.isArray(row.recoverySteps) ? row.recoverySteps : [],
+    ...rest,
+    detection_steps: Array.isArray(detectionSteps) ? detectionSteps : [],
+    containment_steps: Array.isArray(containmentSteps) ? containmentSteps : [],
+    eradication_steps: Array.isArray(eradicationSteps) ? eradicationSteps : [],
+    recovery_steps: Array.isArray(recoverySteps) ? recoverySteps : [],
   }
 }
 

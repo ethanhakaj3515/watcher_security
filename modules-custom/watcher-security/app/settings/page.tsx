@@ -48,7 +48,7 @@ export default function WatcherSettingsPage() {
   const [newGeminiKey, setNewGeminiKey] = useState('')
   const [showGeminiKey, setShowGeminiKey] = useState(false)
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null)
-  const [aiModel, setAiModel] = useState<'gpt-4o-mini' | 'gpt-4o' | 'gemini-2.0-flash' | 'gemini-1.5-pro'>('gpt-4o-mini')
+  const [aiModel, setAiModel] = useState('gpt-4o-mini')
 
   // ── General state ──────────────────────────────────────────────────────────
   const { data: settings, isLoading: settingsLoading } = useWatcherSettings()
@@ -92,7 +92,7 @@ export default function WatcherSettingsPage() {
       setContactName(settings.primaryContactName ?? '')
       setContactEmail(settings.primaryContactEmail ?? '')
       setNistTier(settings.nistTier ?? 1)
-      setAiModel(settings.aiModel ?? 'gpt-4o-mini')
+      setAiModel(typeof settings.aiModel === 'string' ? settings.aiModel : 'gpt-4o-mini')
       setNewKey('')
       setNewGeminiKey('')
       setDefaultEvidenceType(settings.defaultEvidenceType ?? 'terminal_output')
@@ -298,7 +298,7 @@ export default function WatcherSettingsPage() {
                         type="button"
                         onClick={() => {
                           if (p.id === 'openai' && aiModel.startsWith('gemini-')) setAiModel('gpt-4o-mini')
-                          if (p.id === 'google' && !aiModel.startsWith('gemini-')) setAiModel('gemini-2.0-flash')
+                          if (p.id === 'google' && !aiModel.startsWith('gemini-')) setAiModel('gemini-2.0-flash-001')
                         }}
                         className={`flex flex-1 flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
                           isActive
@@ -314,39 +314,25 @@ export default function WatcherSettingsPage() {
                 </div>
               </div>
 
-              {/* Model selector — filtered by provider */}
+              {/* Model — free text input */}
               <div className="flex flex-col gap-2">
-                <Label>Model</Label>
+                <Label htmlFor="ai-model">Model</Label>
                 {settingsLoading ? (
-                  <div className="flex gap-2 h-16 rounded-md bg-muted animate-pulse" />
+                  <div className="h-10 rounded-md bg-muted animate-pulse" />
                 ) : (
-                  <div className="flex gap-2">
-                    {(aiModel.startsWith('gemini-')
-                      ? [
-                          { id: 'gemini-2.0-flash' as const, label: 'Gemini 2.0 Flash', sub: 'Fast · low cost · recommended' },
-                          { id: 'gemini-1.5-pro' as const, label: 'Gemini 1.5 Pro', sub: 'Detailed · higher cost' },
-                        ]
-                      : [
-                          { id: 'gpt-4o-mini' as const, label: 'GPT-4o Mini', sub: 'Fast · low cost · recommended' },
-                          { id: 'gpt-4o' as const, label: 'GPT-4o', sub: 'Detailed · higher cost' },
-                        ]
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setAiModel(m.id)}
-                        className={`flex flex-1 flex-col items-start rounded-md border px-4 py-3 text-sm transition-colors ${
-                          aiModel === m.id
-                            ? 'border-foreground bg-foreground/5 font-medium'
-                            : 'border-border hover:border-foreground/40'
-                        }`}
-                      >
-                        <span>{m.label}</span>
-                        <span className="text-xs text-muted-foreground mt-0.5">{m.sub}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <Input
+                    id="ai-model"
+                    value={aiModel}
+                    onChange={(e) => setAiModel(e.target.value)}
+                    placeholder={aiModel.startsWith('gemini-') ? 'gemini-2.0-flash-001' : 'gpt-4o-mini'}
+                    className="font-mono"
+                  />
                 )}
+                <p className="text-xs text-muted-foreground">
+                  Enter any model ID supported by your provider (e.g.{' '}
+                  <code className="font-mono">gpt-4o</code>,{' '}
+                  <code className="font-mono">gemini-2.0-flash-001</code>).
+                </p>
               </div>
 
               {/* OpenAI API Key */}
