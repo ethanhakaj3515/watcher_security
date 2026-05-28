@@ -1,6 +1,36 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # ARI Application - Claude Memory & Setup Documentation
 
 This documentation reflects the current state of the ARI application, including Better Auth authentication and the module system.
+
+## Commands
+
+```bash
+# Development (starts Next.js dev server; auto-runs module registry + OpenAPI generation first)
+pnpm dev
+
+# Production build (auto-runs module registry + OpenAPI generation + linting first)
+pnpm build
+
+# Regenerate module registry only (pages + API routes discovery)
+pnpm generate-module-registry
+
+# Regenerate OpenAPI spec
+pnpm generate-openapi
+
+# Regenerate the TypeScript export of setup.sql (run after editing lib/db/setup.sql)
+node scripts/generate-setup-sql.js
+
+# First-time install
+pnpm setup
+```
+
+**Type checking**: There is no separate `lint` or `type-check` script. TypeScript errors surface via `pnpm build` (Next.js runs tsc as part of the build).
+
+**Auto-hooks**: `pnpm dev` and `pnpm build` automatically run `generate-module-registry` and `generate-openapi` via `predev`/`prebuild` hooks — you do NOT need to run them manually before starting the dev server.
 
 ## Overview
 ARI is a Next.js 16 (React 19) application using Better Auth for authentication and PostgreSQL for database operations. The database can run as plain local Postgres, local Supabase, or Supabase Cloud — selected at install time via `ARI_DB_MODE` in `.env.local`. Authentication is always Better Auth regardless of which database mode is active; Supabase Auth is never used.
@@ -529,6 +559,86 @@ Comprehensive database backup and restore system with dynamic table discovery. M
 - Image optimization with Next.js Image
 - Prefetching enabled for navigation
 - Middleware for auth checks and security headers
+
+## Two Registries — Know Which One to Update
+
+There are two separate generated registries, and confusing them causes 404s or missing pages:
+
+| Registry | File | Updated by | What it registers |
+|---|---|---|---|
+| **Pages registry** | `lib/generated/module-pages-registry.ts` | `pnpm generate-module-registry` (auto) | Module `app/page.tsx` routes (e.g. `/watcher-security/settings`) |
+| **API registry** | `lib/generated/module-api-registry.ts` | **Manual edit required** | API route handlers (`MODULE_API_ROUTES` object) |
+
+The pages registry is auto-generated — running `pnpm generate-module-registry` (or `pnpm dev`) regenerates it. The API registry is **never auto-generated** — after adding a new API route file you must manually add it to `lib/generated/module-api-registry.ts`:
+
+```typescript
+'my-module': {
+  'items': () => import('@/modules/my-module/api/items/route'),
+  'items/[id]': () => import('@/modules/my-module/api/items/[id]/route'),
+},
+```
+
+Failing to do this results in a 404 for the API route with error `"API route not found: /api/modules/..."`.
+
+## OpenAPI Registration
+
+Every API route handler **must** call `registry.registerPath()` at module scope (outside the handler function) before the export. This is what populates `/api/openapi.json`, `/api-docs`, and the Settings → API panel.
+
+```typescript
+import { registry } from '@/lib/openapi/registry'
+import { DEFAULT_SECURITY, ErrorResponseSchema } from '@/lib/openapi/common'
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/modules/my-module/items',
+  operationId: 'myModuleCreateItem',
+  tags: ['my-module'],          // use the module id
+  security: DEFAULT_SECURITY,
+  request: { body: { content: { 'application/json': { schema: CreateItemSchema } } } },
+  responses: {
+    200: { description: 'Created', content: { 'application/json': { schema: ItemSchema } } },
+    401: { description: 'Unauthorized', content: { 'application/json': { schema: ErrorResponseSchema } } },
+  },
+})
+```
+
+Zod schemas used in `registry.registerPath()` must be tagged with `.openapi('SchemaName')` and must live in the module's `lib/validation.ts` file (not inline in `route.ts`).
+
+## Key API Patterns
+
+### Response shape
+Use `toSnakeCase()` from `@/lib/api-helpers` when returning Drizzle rows — Drizzle uses camelCase internally but API consumers expect snake_case:
+```typescript
+import { toSnakeCase } from '@/lib/api-helpers'
+return NextResponse.json(toSnakeCase(rows[0]))
+```
+
+### `withRLS` vs `withAdminDb`
+- **`withRLS()`** — use in all API routes. Scopes every query to the authenticated user via `SET LOCAL app.current_user_id`. The user cannot access other users' rows.
+- **`withAdminDb()`** — bypasses RLS entirely. Use only when you need to read data without a user context (e.g. reading encrypted API keys stored in module settings from a server-side helper that has the `userId` but no active session). Always pass an explicit `userId` filter when using this.
+
+### Encrypted settings (lib/crypto)
+Sensitive values (API keys, tokens) stored in JSONB settings columns must be encrypted at rest:
+```typescript
+import { encrypt, decrypt, isEncrypted } from '@/lib/crypto'
+
+// Store
+const encrypted = encrypt(rawApiKey)
+// settings JSONB merge — preserves other keys
+sql`COALESCE(${moduleSettings.settings}, '{}'::jsonb) || ${JSON.stringify({ MY_KEY: encrypted })}::jsonb`
+
+// Read
+const raw = settings['MY_KEY']
+const key = typeof raw === 'string' && raw.length > 0
+  ? (isEncrypted(raw) ? decrypt(raw) : raw)
+  : null
+```
+
+### Drizzle numeric columns return strings
+`numeric()` / `decimal()` columns come back from Drizzle as **strings**, not numbers. Convert explicitly in GET responses:
+```typescript
+return NextResponse.json({ amount: Number(row.amount) })
+```
 
 ## Project Specific Claude Code Rules
 
